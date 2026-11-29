@@ -8,7 +8,7 @@ description: Build or update a moloo editor from this template using the npm edi
 Work in the generated editor package. Read [README.md](../../../README.md) for
 requirements, scaffolding, installation, login, development, and publication
 commands. Keep that setup guidance there rather than duplicating it.
-This guide targets the npm `@moloodev/*` 0.13.0 CLI and SDK.
+This guide targets the npm `@moloodev/*` 0.14.0 CLI and SDK.
 
 ## Development and publication
 
@@ -22,7 +22,7 @@ an explicit `--workspace <slug>` selects it for dev or publish instead.
 
 Inspect `package.json`, the lockfile, and the installed packages' `exports` and
 source before choosing an API. Confirm the CLI with `pnpm exec moloo --version`,
-`pnpm exec moloo --help`, and `pnpm exec moloo editor --help`. In 0.13.0,
+`pnpm exec moloo --help`, and `pnpm exec moloo editor --help`. In 0.14.0,
 `editor` supports `create`, `dev`, `build`, `test`, `publish`, `promote`, and
 `status`; the root CLI also supports `upgrade [--major]` for project dependencies
 and `update` for the global CLI. These commands can change installed versions;
@@ -73,12 +73,12 @@ The manifest must remain `export default defineEditorManifest({ ... })`, with
 The CLI reads static literal data without executing the module: no computed
 values, spreads, helper calls, extra declarations, or other imports.
 
-Keep `id` in `<publisher>.<name>` form, and keep `path`, `acceptedTypes`,
-`fileTypes`, templates, and the format reader consistent. See the README for
+Keep `id` in `<publisher>.<name>` form, and keep `path`, `fileTypes`,
+templates, and the format reader consistent. See the README for
 scaffold replacements and the placeholder schema URI that must be customized.
 File rules describe extensions, MIME types, schema URI, storage mode, label,
 `tabler:<name>` icon, and color. Templates describe `id`, `label`, `description`,
-`type`, `defaultName`, storage mode, content type, schema, and initial payload.
+`defaultName`, storage mode, content type, schema, and initial payload.
 Make the payload readable by the format before exposing a new template.
 
 Put command, menu, keybinding, and configuration declarations under
@@ -119,9 +119,8 @@ Editor assets have `id`, `path`, and optional `storageMode`, `contentType`, and
 `@moloodev/platform`, plus optional `excludeIds`. `asset.list` takes
 `{ match?, pathPrefix? }`, and `host.openAsset` takes `{ id }`.
 Use `matchesFile` from `@moloodev/platform` for local file matching.
-The manifest's `acceptedTypes` remains metadata; do not pass it to `PortEditorView`.
 
-An exported hook is not necessarily implemented by `PortEditorView`: in 0.13.0,
+An exported hook is not necessarily implemented by `PortEditorView`: in 0.14.0,
 `useList`, `useKinds`, `useComposition`, `usePublication`, `useAssetClient`, and
 `useEditorDocProjection` throw in iframe views. Check `src/view/port-binding.ts`
 in the installed SDK before choosing a binding; use session documents and typed
@@ -168,7 +167,7 @@ Authoring instructions belong in `.agents/skills/`. Use root
 `skills/<id>/SKILL.md` as the convention for bot-facing documentation about this
 editor's documents. Never point the manifest at `.agents/skills/`.
 
-The 0.13.0 SDK types the optional top-level `skills` field. Its
+The 0.14.0 SDK types the optional top-level `skills` field. Its
 `src/commands/manifest/editor-document.ts` exports `editorSkillsPathSchema` and
 `parseEditorSkillsPath`, used by `validateEditorManifest` and the static reader
 in `testing/read-editor-manifest.ts`. Their actual path rules are:
@@ -185,7 +184,7 @@ This manifest validation checks the path string, not the filesystem. It does not
 check skill IDs, frontmatter, file extensions, directory depth, symlinks, or file
 contents. Do not describe such constraints as SDK manifest validation rules.
 
-The 0.13.0 CLI reads and validates the declared skills folder during publication
+The 0.14.0 CLI reads and validates the declared skills folder during publication
 through `src/editor-skills.ts`. `src/publish.ts` uploads the skill files and
 submits their paths and hashes with the editor. Check the installed CLI's
 file validation rules before adding bot-facing skills.
