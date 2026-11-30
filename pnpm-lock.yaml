@@ -9,11 +9,11 @@ importers:
   .:
     dependencies:
       '@moloodev/editor-sdk':
-        specifier: ^0.13.0
-        version: 0.13.0(@date-fns/tz@1.5.0)(@playwright/test@1.56.1)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
+        specifier: ^0.14.0
+        version: 0.14.0(@date-fns/tz@1.5.0)(@playwright/test@1.56.1)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
       '@moloodev/ui':
-        specifier: ^0.13.0
-        version: 0.13.0(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)(zod@4.6.7)
+        specifier: ^0.14.0
+        version: 0.14.0(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)(zod@4.6.7)
       react:
         specifier: ^19.2.8
         version: 19.3.1
@@ -22,11 +22,11 @@ importers:
         version: 19.3.1(react@19.3.1)
     devDependencies:
       '@moloodev/cli':
-        specifier: ^0.13.0
-        version: 0.13.0(@date-fns/tz@1.5.0)(@types/node@24.19.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(jiti@2.7.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
+        specifier: ^0.14.0
+        version: 0.14.0(@date-fns/tz@1.5.0)(@types/node@24.19.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(jiti@2.7.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
       '@moloodev/typescript-config':
-        specifier: ^0.13.0
-        version: 0.13.0
+        specifier: ^0.14.0
+        version: 0.14.0
       '@types/node':
         specifier: ^24.13.3
         version: 24.19.2
@@ -449,13 +449,13 @@ packages:
     resolution: {integrity: sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q==}
     engines: {node: '>=20'}
 
-  '@moloodev/cli@0.13.0':
-    resolution: {integrity: sha512-2UrzwNfChxKl+lGEWcg2gInGjYERZVLPLQyyxgmD+HO+2SI69fFvNQf88fg5W9kMnI5w4kzzs6A4qMe04KsbPg==}
+  '@moloodev/cli@0.14.0':
+    resolution: {integrity: sha512-MZQ3gTMjLXb9LTVNhq1GI2Q+1N0hYiNKpW69kSplGx8lHV/u1P6QFLrkf+sJ+J68BQRwriFwTsi8v4p3pdtmbw==}
     engines: {node: '>=24'}
     hasBin: true
 
-  '@moloodev/editor-sdk@0.13.0':
-    resolution: {integrity: sha512-3SBjz/7hSAmg/0KqAxrN62vFOrfsa+xkrE8GbpbrgrktsxkSrs3DLYF71TjReq7Dnd/F4Pj0QWzNe4p5KwKEIw==}
+  '@moloodev/editor-sdk@0.14.0':
+    resolution: {integrity: sha512-6tBIGWy8kcfO0A9t9FVh9q/912hTp4aSMjN4CXhklXZhBaPO5CXnHnBLWZonmD7mNTIDZynoFUVbwIr84uF/hA==}
     peerDependencies:
       '@playwright/test': ^1.56.1
       react: ^19.0.0
@@ -464,17 +464,17 @@ packages:
       '@playwright/test':
         optional: true
 
-  '@moloodev/editor-store@0.13.0':
-    resolution: {integrity: sha512-8gbwz2zfPvVlIL+UAomuKmvaKdpndD7PVX0iFMowyfpkzW6p8y5TznUV+/XMkj/Ru/v0Jlws0BG95l7KHdKxjA==}
+  '@moloodev/editor-store@0.14.0':
+    resolution: {integrity: sha512-GFivHhNQK4UP+xNrTLgEUSYBYzDh6jHnIHyBeI3Fc8/k61CH3rg3TLhPfa9LLiDjM+NkqlTTSRzMTtFKLGjGKw==}
 
-  '@moloodev/platform@0.13.0':
-    resolution: {integrity: sha512-4FyOuouYRLvqid8gPYTCCNQvxtsKG15X7uNHL6+ZG37Sl9ZYT+jBF3PWRDM8sfo/5eMNMKllug/dElr61ICU2w==}
+  '@moloodev/platform@0.14.0':
+    resolution: {integrity: sha512-xHgJhH3chKsGC5FzuP0WFpb52SJtbUHWPR6AfAEw1Fjomrz72s7QBswignLABg9O3z6lJWEmgAiFcC56HrHW1Q==}
 
-  '@moloodev/typescript-config@0.13.0':
-    resolution: {integrity: sha512-ARZ5WhBQFaZ05UEsGMA10UkszrzIBRZaplqU+ZG1zzcfSZNZzbmtD+jMTyyK8tuOCLpcpo6qcDo/X1d+1386DQ==}
+  '@moloodev/typescript-config@0.14.0':
+    resolution: {integrity: sha512-FDtuy9GaNFXk10uOWjI0bST9pDpZQHZ1GZhKCqLt7cz1DiHZMw1HDkCevqIdaY7fA0Vq0aEkwIsN7Dh9En5gag==}
 
-  '@moloodev/ui@0.13.0':
-    resolution: {integrity: sha512-9pnfoHMHGLkWOQAjlGNvguSEKfSm+ZieRVK76OEhW0va3Jfoy9EeGFdMAi8j9fOAsE9g7Qxk5Ca3KmEaXZnKuA==}
+  '@moloodev/ui@0.14.0':
+    resolution: {integrity: sha512-ObrDawAUsjXlaoVPr10daYf4QXKklFufF94Ahr0vihICVqOTe8yAxRBBMEFPjq31m7jG7HLSDTIf4csKEBxCMw==}
     peerDependencies:
       react: ^19.0.0
       react-dom: ^19.0.0
@@ -3463,12 +3463,12 @@ snapshots:
       '@modelcontextprotocol/core': 2.4.0
       zod: 4.6.7
 
-  '@moloodev/cli@0.13.0(@date-fns/tz@1.5.0)(@types/node@24.19.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(jiti@2.7.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)':
+  '@moloodev/cli@0.14.0(@date-fns/tz@1.5.0)(@types/node@24.19.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(jiti@2.7.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)':
     dependencies:
-      '@moloodev/editor-sdk': 0.13.0(@date-fns/tz@1.5.0)(@playwright/test@1.56.1)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
-      '@moloodev/editor-store': 0.13.0
-      '@moloodev/platform': 0.13.0
-      '@moloodev/ui': 0.13.0(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)(zod@4.6.7)
+      '@moloodev/editor-sdk': 0.14.0(@date-fns/tz@1.5.0)(@playwright/test@1.56.1)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
+      '@moloodev/editor-store': 0.14.0
+      '@moloodev/platform': 0.14.0
+      '@moloodev/ui': 0.14.0(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)(zod@4.6.7)
       '@napi-rs/keyring': 2.1.2
       '@playwright/test': 1.56.1
       '@tailwindcss/vite': 4.3.3(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13))
@@ -3504,14 +3504,14 @@ snapshots:
       - terser
       - yaml
 
-  '@moloodev/editor-sdk@0.13.0(@date-fns/tz@1.5.0)(@playwright/test@1.56.1)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)':
+  '@moloodev/editor-sdk@0.14.0(@date-fns/tz@1.5.0)(@playwright/test@1.56.1)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)':
     dependencies:
       '@babel/parser': 7.29.8
       '@dnd-kit/react': 0.5.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@json-render/core': 0.20.0(zod@4.6.7)
       '@json-render/react': 0.20.0(react@19.3.1)(zod@4.6.7)
-      '@moloodev/platform': 0.13.0
-      '@moloodev/ui': 0.13.0(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)(zod@4.6.7)
+      '@moloodev/platform': 0.14.0
+      '@moloodev/ui': 0.14.0(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)(zod@4.6.7)
       '@tabler/icons-react': 3.50.0(react@19.3.1)
       '@tanstack/react-hotkeys': 0.10.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lib0: 0.2.119
@@ -3532,20 +3532,20 @@ snapshots:
       - redux
       - supports-color
 
-  '@moloodev/editor-store@0.13.0':
+  '@moloodev/editor-store@0.14.0':
     dependencies:
-      '@moloodev/platform': 0.13.0
+      '@moloodev/platform': 0.14.0
       '@vercel/blob': 2.8.2
       zod: 4.6.7
 
-  '@moloodev/platform@0.13.0':
+  '@moloodev/platform@0.14.0':
     dependencies:
       nanoid: 6.0.2
       zod: 4.6.7
 
-  '@moloodev/typescript-config@0.13.0': {}
+  '@moloodev/typescript-config@0.14.0': {}
 
-  '@moloodev/ui@0.13.0(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)(zod@4.6.7)':
+  '@moloodev/ui@0.14.0(@date-fns/tz@1.5.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)(zod@4.6.7)':
     dependencies:
       '@base-ui/react': 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@shadcn/react': 0.2.1(@types/react@19.3.0)(react@19.3.1)
