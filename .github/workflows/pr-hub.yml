@@ -1,0 +1,40 @@
+name: pr-hub
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, converted_to_draft, synchronize, closed, review_requested]
+  pull_request_review:
+    types: [submitted]
+  pull_request_review_comment:
+    types: [created]
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled]
+  issue_comment:
+    types: [created]
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  id-token: write
+
+jobs:
+  notify:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 2
+    steps:
+      - name: Send event to pr-hub
+        run: |
+          OIDC_TOKEN=$(curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=pr-hub.unsanity.ai" | jq -r .value)
+          if [ -z "$OIDC_TOKEN" ] || [ "$OIDC_TOKEN" = "null" ]; then
+            echo "::error::Failed to get OIDC token for pr-hub"
+            exit 1
+          fi
+          echo "::add-mask::$OIDC_TOKEN"
+          curl -fsS --retry 3 --max-time 20 \
+            -X POST "https://pr-hub.unsanity.ai/github" \
+            -H "Authorization: Bearer $OIDC_TOKEN" \
+            -H "Content-Type: application/json" \
+            -H "X-GitHub-Event: $GITHUB_EVENT_NAME" \
+            -H "X-Delivery-Id: $GITHUB_RUN_ID" \
+            -H "X-Repo: $GITHUB_REPOSITORY" \
+            --data-binary @"$GITHUB_EVENT_PATH"
