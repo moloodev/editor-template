@@ -1,5 +1,5 @@
 name: pr-hub-fork-signal
-# Preserve exact IDs for the API fallback; skipped same-repo runs have a different prefix.
+# Identify API objects only; the base workflow verifies the run and rebuilds the payload.
 run-name: >-
   pr-hub ${{ github.event.pull_request.head.repo.full_name != github.repository && 'fork' || 'same-repo' }}
   ${{ github.event_name }} ${{ github.event.pull_request.number }} ${{ github.event.review.id || github.event.comment.id }}
@@ -17,19 +17,5 @@ jobs:
     runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 2
     steps:
-      # Copy data only; never check out or run PR code. OIDC is minted by workflow_run.
-      - name: Copy original event
-        run: |
-          mkdir -p "$RUNNER_TEMP/pr-hub-event"
-          cp "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/pr-hub-event/event.json"
-          printf '%s\n' "$GITHUB_EVENT_NAME" > "$RUNNER_TEMP/pr-hub-event/event-name.txt"
-
-      - name: Upload original event if permitted
-        uses: actions/upload-artifact@v4
-        continue-on-error: true
-        timeout-minutes: 1
-        with:
-          name: pr-hub-event
-          path: ${{ runner.temp }}/pr-hub-event/
-          retention-days: 1
-          if-no-files-found: error
+      - name: Signal completion
+        run: echo "Fork review identifiers are in the run title; the base workflow reads the GitHub API."
