@@ -18,6 +18,7 @@ on:
 permissions:
   id-token: write
   pull-requests: read
+  contents: read
 
 jobs:
   notify:
@@ -40,18 +41,19 @@ jobs:
           python3 <<'PY'
           import json
           import os
+          from datetime import datetime, timedelta
           from pathlib import Path
           import re
           from urllib.request import Request, urlopen
 
           event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
           run = event["workflow_run"]
-          # The fork controls the title. Use it only to identify API objects.
+          # The title PR hint is bound below; its object ID is only a consistency check.
           match = re.fullmatch(
               r"pr-hub fork (pull_request_review|pull_request_review_comment) ([1-9][0-9]*) ([1-9][0-9]*)",
               run["display_title"],
           )
-          if not match or match[1] != run["event"]:
+          if not match or match[1] != run["event"] or run["run_attempt"] != 1:
               raise ValueError("Unexpected fork signal metadata")
           event_name, number, object_id = match[1], int(match[2]), int(match[3])
           key, action = ("review", "submitted") if event_name == "pull_request_review" else ("comment", "created")
@@ -96,15 +98,46 @@ jobs:
           if not associated:
               raise ValueError("Fork signal SHA is not associated with this PR")
 
-          # Fetch the exact object; never forward fields from the fork workflow.
-          object_url = f"{pull_url}/reviews/{object_id}" if key == "review" else f"{api}/repos/{repository}/pulls/comments/{object_id}"
-          obj = get(object_url)
-          if not (
-              obj["id"] == object_id
-              and obj["pull_request_url"] == pull_url
-              and obj["user"]["id"] == run["actor"]["id"]
-          ):
-              raise ValueError("Review object does not match the PR and signal actor")
+          # workflow_run omits the action. Pin the signal's source at the run SHA
+          # so a fork cannot add edited/dismissed/deleted triggers and relabel them
+          # as creates. Read API metadata only; never check out or execute it.
+          signal_path = ".github/workflows/pr-hub-fork-signal.yml"
+          if run["path"] != signal_path:
+              raise ValueError("Unexpected fork signal workflow path")
+          source = get(f"{api}/repos/{repository}/contents/{signal_path}?ref={sha}")
+          # Git blob ID of the reviewed create-only signal; update with that file.
+          if source["sha"] != "d541785ee664499d9cebf5a139e88d2d7b146540":
+              raise ValueError("Fork signal workflow was modified; action cannot be proven")
+
+          # Select from the PR listing, never by the title's object ID. Use run
+          # creation (not runner start/completion) with at most 30 seconds' delay.
+          created = datetime.fromisoformat(run["created_at"])
+          earliest = created - timedelta(seconds=30)
+          candidates = []
+          page = 1
+          while True:
+              objects = get(f"{pull_url}/{'reviews' if key == 'review' else 'comments'}?per_page=100&page={page}")
+              for obj in objects:
+                  if obj["pull_request_url"] != pull_url:
+                      raise ValueError("Review object does not match the PR")
+                  stamp = obj.get("submitted_at" if key == "review" else "created_at")
+                  if stamp is None:  # Pending reviews cannot signal submission.
+                      continue
+                  stamp = datetime.fromisoformat(stamp)
+                  if obj["user"]["id"] == run["actor"]["id"] and earliest <= stamp <= created:
+                      if key == "review" and obj["state"] not in ("APPROVED", "CHANGES_REQUESTED", "COMMENTED"):
+                          raise ValueError("Non-submitted review state")
+                      candidates.append(obj)
+              if len(objects) < 100:
+                  break
+              page += 1
+          # Multiple nearby submissions are ambiguous; fail closed rather than
+          # letting a title decide between them. Late signals also fail closed.
+          if len(candidates) != 1:
+              raise ValueError("No unique review object bound to the run actor and creation time")
+          obj = candidates[0]
+          if obj["id"] != object_id:
+              raise ValueError("Title object ID does not match the API-selected object")
           if key == "review":
               # REST uses uppercase states; review webhooks use lowercase.
               obj["state"] = obj["state"].lower()

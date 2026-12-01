@@ -1,5 +1,6 @@
 """Exercise the actual privileged workflow script with mocked GitHub API reads."""
 import copy
+import hashlib
 import io
 import json
 import os
@@ -15,6 +16,12 @@ SCRIPT = textwrap.dedent(WORKFLOW.read_text().split("python3 <<'PY'\n", 1)[1].sp
 API = "https://api.github.com"
 REPO = "moloodev/editor-template"
 PULL = f"{API}/repos/{REPO}/pulls/7"
+SIGNAL_PATH = ".github/workflows/pr-hub-fork-signal.yml"
+SIGNAL = WORKFLOW.with_name("pr-hub-fork-signal.yml").read_bytes()
+
+
+def blob_id(content):
+    return hashlib.sha1(f"blob {len(content)}\0".encode() + content).hexdigest()
 
 
 class ForkEventTest(unittest.TestCase):
@@ -27,6 +34,9 @@ class ForkEventTest(unittest.TestCase):
             "head_sha": "head",
             "pull_requests": [],
             "actor": {"id": 3},
+            "created_at": "2026-12-01T03:00:05Z",
+            "run_attempt": 1,
+            "path": SIGNAL_PATH,
         }
         self.pull = {
             "id": 70, "number": 7, "body": "API PR body", "merge_commit_sha": "merge",
@@ -36,10 +46,13 @@ class ForkEventTest(unittest.TestCase):
         self.obj = {
             "id": 42, "pull_request_url": PULL, "state": "CHANGES_REQUESTED",
             "body": "API review body", "user": {"id": 3, "login": "reviewer"},
+            "submitted_at": "2026-12-01T03:00:00Z",
         }
+        self.objects = [self.obj]
+        self.source = {"sha": blob_id(SIGNAL)}
         self.responses = {
             PULL: self.pull,
-            f"{PULL}/reviews/42": self.obj,
+            f"{PULL}/reviews?per_page=100&page=1": self.objects,
             f"{API}/repos/{REPO}": {"id": 1, "full_name": REPO},
             f"{API}/orgs/moloodev": {"id": 4, "login": "moloodev"},
         }
@@ -61,6 +74,8 @@ class ForkEventTest(unittest.TestCase):
 
             def get(request, timeout):
                 self.assertEqual(timeout, 20)
+                if request.full_url == f"{API}/repos/{REPO}/contents/{SIGNAL_PATH}?ref={self.run['head_sha']}":
+                    return io.BytesIO(json.dumps(self.source).encode())
                 return io.BytesIO(json.dumps(self.responses[request.full_url]).encode())
 
             env = {
@@ -87,15 +102,108 @@ class ForkEventTest(unittest.TestCase):
             "organization": self.responses[f"{API}/orgs/moloodev"],
         })
 
-    def test_comment(self):
+    def use_comment(self):
         self.run.update(event="pull_request_review_comment", display_title="pr-hub fork pull_request_review_comment 7 42")
         del self.obj["state"]
-        self.responses[f"{API}/repos/{REPO}/pulls/comments/42"] = self.obj
+        self.obj["created_at"] = self.obj.pop("submitted_at")
+        self.obj["updated_at"] = self.obj["created_at"]
+        self.responses[f"{PULL}/comments?per_page=100&page=1"] = self.objects
+
+    def add_object(self, object_id, stamp, actor=3):
+        obj = {**self.obj, "id": object_id, "user": {"id": actor}}
+        obj["submitted_at" if "submitted_at" in obj else "created_at"] = stamp
+        self.objects.append(obj)
+        return obj
+
+    def test_comment(self):
+        self.use_comment()
         payload = self.execute()
         self.assertEqual(payload["action"], "created")
         self.assertEqual(payload["comment"], self.obj)
         self.assertEqual(payload["sender"], self.obj["user"])
         self.assertNotIn("review", payload)
+
+    def test_reject_reused_older_review_id_by_same_author(self):
+        older = self.add_object(41, "2026-11-30T03:00:00Z")
+        older["state"] = "APPROVED"
+        self.run["display_title"] = "pr-hub fork pull_request_review 7 41"
+        with self.assertRaisesRegex(ValueError, "API-selected"):
+            self.execute()
+
+    def test_bound_object_comes_from_api_actor_and_run_time(self):
+        for comment in [False, True]:
+            with self.subTest(comment=comment):
+                self.setUp()
+                if comment:
+                    self.use_comment()
+                self.add_object(41, "2026-11-30T03:00:00Z")
+                self.add_object(43, "2026-12-01T03:00:04Z", actor=99)
+                self.add_object(44, "2026-12-01T03:00:06Z")  # Arrived after the run.
+                self.objects.reverse()  # Do not rely on API ordering.
+                payload = self.execute()
+                obj = payload["comment" if comment else "review"]
+                self.assertEqual(obj["id"], 42)
+                self.assertEqual(obj["body"], "API review body")
+                if not comment:
+                    self.assertEqual(obj["state"], "changes_requested")
+
+    def test_reject_outside_creation_window(self):
+        for created_at in ["2026-12-01T03:00:31Z", "2026-12-01T02:59:59Z"]:
+            with self.subTest(created_at=created_at):
+                self.run["created_at"] = created_at
+                with self.assertRaisesRegex(ValueError, "No unique"):
+                    self.execute()
+
+    def test_creation_window_boundaries(self):
+        for created_at in ["2026-12-01T03:00:00Z", "2026-12-01T03:00:30Z"]:
+            with self.subTest(created_at=created_at):
+                self.run["created_at"] = created_at
+                self.execute()
+
+    def test_reject_ambiguous_nearby_submissions(self):
+        self.add_object(43, "2026-12-01T03:00:04Z")
+        with self.assertRaisesRegex(ValueError, "No unique"):
+            self.execute()
+
+    def test_reject_non_create_triggers_even_with_forged_create_title(self):
+        for comment, before, after in [
+            (False, b"[submitted]", b"[submitted, edited]"),
+            (False, b"[submitted]", b"[submitted, dismissed]"),
+            (True, b"[created]", b"[created, edited]"),
+            (True, b"[created]", b"[created, deleted]"),
+            (False, b"types: [submitted]", b""),  # Default: all actions.
+        ]:
+            with self.subTest(comment=comment, after=after):
+                self.setUp()
+                if comment:
+                    self.use_comment()
+                # Even a fresh, actor-matching object cannot hide an edit/delete
+                # signal behind the normal title. The run's source proves types.
+                self.source["sha"] = blob_id(SIGNAL.replace(before, after))
+                with self.assertRaisesRegex(ValueError, "action cannot be proven"):
+                    self.execute()
+
+    def test_reject_modified_signal_title_expression(self):
+        self.source["sha"] = blob_id(SIGNAL.replace(b"github.event.review.id", b"41"))
+        with self.assertRaisesRegex(ValueError, "action cannot be proven"):
+            self.execute()
+
+    def test_pending_review_is_not_submission(self):
+        self.obj["submitted_at"] = None
+        with self.assertRaisesRegex(ValueError, "No unique"):
+            self.execute()
+
+    def test_reject_same_second_dismissal(self):
+        self.obj["state"] = "DISMISSED"
+        with self.assertRaisesRegex(ValueError, "Non-submitted"):
+            self.execute()
+
+    def test_object_listing_pagination(self):
+        for object_id in range(100, 200):
+            self.add_object(object_id, "2026-11-30T03:00:00Z")
+        self.responses[f"{PULL}/reviews?per_page=100&page=1"] = self.objects[1:]
+        self.responses[f"{PULL}/reviews?per_page=100&page=2"] = [self.obj]
+        self.assertEqual(self.execute()["review"]["id"], 42)
 
     def test_merge_sha_and_populated_pr_metadata(self):
         self.run.update(head_sha="merge", pull_requests=[{"id": 70}])
@@ -119,6 +227,8 @@ class ForkEventTest(unittest.TestCase):
             {"event": "push"}, {"head_repository": {"id": 99}},
             {"head_branch": "other"}, {"pull_requests": [{"id": 99}]},
             {"actor": {"id": 99}}, {"display_title": "pr-hub fork pull_request_review 7 42 extra"},
+            {"run_attempt": 2},
+            {"path": ".github/workflows/other.yml"},
         ]:
             with self.subTest(change=change):
                 original = copy.deepcopy(self.run)

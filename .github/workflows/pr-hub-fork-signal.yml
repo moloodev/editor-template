@@ -1,5 +1,5 @@
 name: pr-hub-fork-signal
-# Identify API objects only; the base workflow verifies the run and rebuilds the payload.
+# Title IDs are hints only; the base selects by API actor/time and checks them.
 run-name: >-
   pr-hub ${{ github.event.pull_request.head.repo.full_name != github.repository && 'fork' || 'same-repo' }}
   ${{ github.event_name }} ${{ github.event.pull_request.number }} ${{ github.event.review.id || github.event.comment.id }}
@@ -18,4 +18,4 @@ jobs:
     timeout-minutes: 2
     steps:
       - name: Signal completion
-        run: echo "Fork review identifiers are in the run title; the base workflow reads the GitHub API."
+        run: echo "The base workflow selects the review via the GitHub API and verifies the run title."
