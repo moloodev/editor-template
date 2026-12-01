@@ -1,6 +1,7 @@
 name: pr-hub
 on:
-  pull_request:
+  # Base-branch context permits OIDC for forks. Never check out or run PR code here.
+  pull_request_target:
     types: [opened, reopened, ready_for_review, converted_to_draft, synchronize, closed, review_requested]
   pull_request_review:
     types: [submitted]
@@ -11,18 +12,123 @@ on:
   issue_comment:
     types: [created]
   workflow_run:
-    workflows: ["CI"]
+    workflows: ["CI", "pr-hub-fork-signal"]
     types: [completed]
 
 permissions:
   id-token: write
+  actions: read
+  pull-requests: read
 
 jobs:
   notify:
+    # Fork reviews use workflow_run; same-repo signal runs must not double-send.
+    if: >-
+      ((github.event_name != 'pull_request_review' && github.event_name != 'pull_request_review_comment') ||
+       github.event.pull_request.head.repo.full_name == github.repository) &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.name != 'pr-hub-fork-signal' ||
+       startsWith(github.event.workflow_run.display_title, 'pr-hub fork '))
     runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 2
     steps:
+      # Read event data only. No checkout, cache restore, or execution of artifact contents.
+      - name: Download fork event
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.name == 'pr-hub-fork-signal'
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: pr-hub-event
+          path: ${{ runner.temp }}/pr-hub-artifact
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Prepare fork event or reconstruct it via the API
+        id: fork-event
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.name == 'pr-hub-fork-signal'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import re
+          from urllib.request import Request, urlopen
+
+          event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+          run = event["workflow_run"]
+          # Numeric IDs in the run name survive even when artifact upload is denied.
+          match = re.fullmatch(
+              r"pr-hub fork (pull_request_review|pull_request_review_comment) ([1-9][0-9]*) ([1-9][0-9]*)",
+              run["display_title"],
+          )
+          if not match or match[1] != run["event"]:
+              raise ValueError("Unexpected fork signal metadata")
+          event_name, number, object_id = match[1], int(match[2]), int(match[3])
+          key, action = ("review", "submitted") if event_name == "pull_request_review" else ("comment", "created")
+          repository = os.environ["GITHUB_REPOSITORY"]
+          api = os.environ["GITHUB_API_URL"]
+          pull_url = f"{api}/repos/{repository}/pulls/{number}"
+
+          def get(url):
+              request = Request(url, headers={
+                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+              })
+              with urlopen(request, timeout=20) as response:
+                  return json.load(response)
+
+          def validate(payload):
+              pull = payload["pull_request"]
+              if not (
+                  payload["action"] == action
+                  and payload["repository"]["full_name"] == repository
+                  and pull["number"] == number
+                  and pull["base"]["repo"]["full_name"] == repository
+                  and pull["head"]["repo"]["full_name"] != repository
+                  and payload[key]["id"] == object_id
+                  and payload[key]["pull_request_url"] == pull_url
+              ):
+                  raise ValueError("Fork event does not match the signal")
+
+          artifact = Path(os.environ["RUNNER_TEMP"]) / "pr-hub-artifact"
+          try:
+              if (artifact / "event-name.txt").read_text().strip() != event_name:
+                  raise ValueError("Unexpected artifact event name")
+              payload = json.loads((artifact / "event.json").read_text())
+              validate(payload)
+          except (OSError, ValueError, KeyError, TypeError):
+              print("::notice::Fork event artifact unavailable or invalid; reconstructing via GitHub API")
+              # Fetch the exact object, not the latest review (which may be a different event).
+              pull = get(pull_url)
+              object_url = f"{pull_url}/reviews/{object_id}" if key == "review" else f"{api}/repos/{repository}/pulls/comments/{object_id}"
+              obj = get(object_url)
+              if key == "review":
+                  # REST uses uppercase states; review webhooks use lowercase.
+                  obj["state"] = obj["state"].lower()
+              payload = {
+                  "action": action,
+                  "number": number,
+                  "pull_request": pull,
+                  key: obj,
+                  "repository": event["repository"],
+                  "sender": obj["user"],
+              }
+              if "organization" in event:
+                  payload["organization"] = event["organization"]
+              validate(payload)
+
+          path = Path(os.environ["RUNNER_TEMP"]) / "pr-hub-event.json"
+          path.write_text(json.dumps(payload))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"event_name={event_name}\nevent_path={path}\n")
+          PY
+
       - name: Send event to pr-hub
+        env:
+          EVENT_NAME: ${{ steps.fork-event.outputs.event_name || github.event_name }}
+          EVENT_PATH: ${{ steps.fork-event.outputs.event_path || github.event_path }}
         run: |
           OIDC_TOKEN=$(curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=pr-hub.unsanity.ai" | jq -r .value)
           if [ -z "$OIDC_TOKEN" ] || [ "$OIDC_TOKEN" = "null" ]; then
@@ -34,7 +140,7 @@ jobs:
             -X POST "https://pr-hub.unsanity.ai/github" \
             -H "Authorization: Bearer $OIDC_TOKEN" \
             -H "Content-Type: application/json" \
-            -H "X-GitHub-Event: $GITHUB_EVENT_NAME" \
+            -H "X-GitHub-Event: $EVENT_NAME" \
             -H "X-Delivery-Id: $GITHUB_RUN_ID" \
             -H "X-Repo: $GITHUB_REPOSITORY" \
-            --data-binary @"$GITHUB_EVENT_PATH"
+            --data-binary @"$EVENT_PATH"
