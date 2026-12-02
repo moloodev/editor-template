@@ -1,0 +1,21 @@
+name: pr-hub-fork-signal
+# Title IDs are hints only; the base selects by API actor/time and checks them.
+run-name: >-
+  pr-hub ${{ github.event.pull_request.head.repo.full_name != github.repository && 'fork' || 'same-repo' }}
+  ${{ github.event_name }} ${{ github.event.pull_request.number }} ${{ github.event.review.id || github.event.comment.id }}
+on:
+  pull_request_review:
+    types: [submitted]
+  pull_request_review_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  signal:
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 2
+    steps:
+      - name: Signal completion
+        run: echo "The base workflow selects the review via the GitHub API and verifies the run title."
