@@ -29,9 +29,7 @@ To use an already empty directory, run `moloo editor create acme.notes --here` t
 The create command rewrites the placeholder package name, editor id, route,
 file extension, title, and schema path. Replace the illustrative `example.com` schema URI
 with one you own in `src/manifest.ts` and the start file before publishing;
-customize the manifest, format, and editing panel. The 0.16.0 create command
-leaves asset files unchanged. Rename `assets/untitled.example.json` to match
-`assets.start[0].path` and update its `$schema` to match `fileTypes[0].schema`.
+customize the manifest, format, and editing panel.
 Do not publish the unchanged placeholder editor.
 
 `src/manifest.ts` declares `assets.dir: "./assets"` and one `assets.start` entry
