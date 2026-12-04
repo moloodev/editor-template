@@ -16,15 +16,14 @@ export default defineEditorManifest({
     icon: "tabler:file-text",
     color: "#5b6abf",
   }],
-  templates: [{
-    id: "blank",
-    label: "Blank document",
-    description: "Start with an empty message",
-    defaultName: "untitled.example.json",
-    storageMode: "json",
-    contentType: "application/json",
-    schema: "https://example.com/schemas/example/v1.json",
-    payload: { version: 1, message: "" },
-  }],
+  assets: {
+    dir: "./assets",
+    start: [{
+      path: "untitled.example.json",
+      label: "Blank document",
+      description: "Start with an empty message",
+      blank: true,
+    }],
+  },
   layoutVersion: 1,
 });

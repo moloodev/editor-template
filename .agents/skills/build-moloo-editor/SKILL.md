@@ -8,7 +8,7 @@ description: Build or update a moloo editor from this template using the npm edi
 Work in the generated editor package. Read [README.md](../../../README.md) for
 requirements, scaffolding, installation, login, development, and publication
 commands. Keep that setup guidance there rather than duplicating it.
-This guide targets the npm `@moloodev/*` 0.14.0 CLI and SDK.
+This guide targets the npm `@moloodev/*` 0.16.0 CLI and SDK.
 
 ## Development and publication
 
@@ -22,7 +22,7 @@ an explicit `--workspace <slug>` selects it for dev or publish instead.
 
 Inspect `package.json`, the lockfile, and the installed packages' `exports` and
 source before choosing an API. Confirm the CLI with `pnpm exec moloo --version`,
-`pnpm exec moloo --help`, and `pnpm exec moloo editor --help`. In 0.14.0,
+`pnpm exec moloo --help`, and `pnpm exec moloo editor --help`. In 0.16.0,
 `editor` supports `create`, `dev`, `build`, `test`, `publish`, `promote`, and
 `status`; the root CLI also supports `upgrade [--major]` for project dependencies
 and `update` for the global CLI. These commands can change installed versions;
@@ -56,7 +56,7 @@ promote only with user authorization; submission may require platform review.
 Start from the existing files rather than adding a parallel editor framework:
 
 - [src/manifest.ts](../../../src/manifest.ts): static editor metadata, file
-  matching, initial templates, capabilities, and contributions.
+  matching, provided assets, capabilities, and contributions.
 - [src/view.tsx](../../../src/view.tsx): layout binding, chrome, providers,
   command context, undo bridge, and `mountEditorView`.
 - [src/format/document.ts](../../../src/format/document.ts): document validation
@@ -74,12 +74,17 @@ The CLI reads static literal data without executing the module: no computed
 values, spreads, helper calls, extra declarations, or other imports.
 
 Keep `id` in `<publisher>.<name>` form, and keep `path`, `fileTypes`,
-templates, and the format reader consistent. See the README for
+`assets.start`, and the format reader consistent. See the README for
 scaffold replacements and the placeholder schema URI that must be customized.
 File rules describe extensions, MIME types, schema URI, storage mode, label,
-`tabler:<name>` icon, and color. Templates describe `id`, `label`, `description`,
-`defaultName`, storage mode, content type, schema, and initial payload.
-Make the payload readable by the format before exposing a new template.
+`tabler:<name>` icon, and color. Declare a package-relative folder with
+`assets.dir: "./assets"`. Optional `assets.start` entries describe `path` relative
+to that folder, `label`, `description`, optional `icon`, and optional `blank: true`
+for at most one empty start document. The file name determines the created name;
+file classification and a compound extension or JSON `$schema` determine its
+storage mode, content type, and schema. Keep start files readable by the format
+and matched by `fileTypes`. This scaffold provides
+[assets/untitled.example.json](../../../assets/untitled.example.json).
 
 Put command, menu, keybinding, and configuration declarations under
 `contributes`. Declare `capabilities: ["import", "download"]` only for the I/O
@@ -120,7 +125,7 @@ Editor assets have `id`, `path`, and optional `storageMode`, `contentType`, and
 `{ match?, pathPrefix? }`, and `host.openAsset` takes `{ id }`.
 Use `matchesFile` from `@moloodev/platform` for local file matching.
 
-An exported hook is not necessarily implemented by `PortEditorView`: in 0.14.0,
+An exported hook is not necessarily implemented by `PortEditorView`: in 0.16.0,
 `useList`, `useKinds`, `useComposition`, `usePublication`, `useAssetClient`, and
 `useEditorDocProjection` throw in iframe views. Check `src/view/port-binding.ts`
 in the installed SDK before choosing a binding; use session documents and typed
@@ -167,8 +172,8 @@ Authoring instructions belong in `.agents/skills/`. Use root
 `skills/<id>/SKILL.md` as the convention for bot-facing documentation about this
 editor's documents. Never point the manifest at `.agents/skills/`.
 
-The 0.14.0 SDK types the optional top-level `skills` field. Its
-`src/commands/manifest/editor-document.ts` exports `editorSkillsPathSchema` and
+The 0.16.0 SDK types the optional top-level `skills` field. Its
+`src/commands/manifest/editor-document.ts` exports `editorPackagePathSchema` and
 `parseEditorSkillsPath`, used by `validateEditorManifest` and the static reader
 in `testing/read-editor-manifest.ts`. Their actual path rules are:
 
@@ -184,7 +189,7 @@ This manifest validation checks the path string, not the filesystem. It does not
 check skill IDs, frontmatter, file extensions, directory depth, symlinks, or file
 contents. Do not describe such constraints as SDK manifest validation rules.
 
-The 0.14.0 CLI reads and validates the declared skills folder during publication
+The 0.16.0 CLI reads and validates the declared skills folder during publication
 through `src/editor-skills.ts`. `src/publish.ts` uploads the skill files and
 submits their paths and hashes with the editor. Check the installed CLI's
 file validation rules before adding bot-facing skills.
