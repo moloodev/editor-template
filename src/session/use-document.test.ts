@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createDoc, rootMap, writeJson } from "@moloodev/editor-sdk/crdt";
 import { EditorViewProvider, type EditorViewBinding } from "@moloodev/editor-sdk/view";
-import manifest from "../manifest";
+import startDocument from "../../assets/untitled.example.json";
 import { readMessage } from "../format/document";
 import { useDocument } from "./use-document";
 
@@ -19,12 +19,10 @@ function renderDocument(session: ReturnType<EditorViewBinding["useOpenSession"]>
   return snapshot;
 }
 
-test("opens JSON template documents by shape and rejects invalid content", () => {
+test("opens JSON start documents by shape and rejects invalid content", () => {
   const doc = createDoc();
   try {
-    const payload = manifest.templates![0]!.payload;
-    assert.ok(payload);
-    writeJson(doc, payload);
+    writeJson(doc, startDocument);
     const session: ReturnType<EditorViewBinding["useOpenSession"]> = {
       asset: {
         id: "template",
