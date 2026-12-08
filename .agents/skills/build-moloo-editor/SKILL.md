@@ -8,7 +8,7 @@ description: Build or update a moloo editor from this template using the npm edi
 Work in the generated editor package. Read [README.md](../../../README.md) for
 requirements, scaffolding, installation, login, development, and publication
 commands. Keep that setup guidance there rather than duplicating it.
-This guide targets the npm `@moloodev/*` 0.16.0 CLI and SDK.
+This guide targets the npm `@moloodev/*` 0.17.1 CLI and SDK.
 
 ## Development and publication
 
@@ -22,7 +22,7 @@ an explicit `--workspace <slug>` selects it for dev or publish instead.
 
 Inspect `package.json`, the lockfile, and the installed packages' `exports` and
 source before choosing an API. Confirm the CLI with `pnpm exec moloo --version`,
-`pnpm exec moloo --help`, and `pnpm exec moloo editor --help`. In 0.16.0,
+`pnpm exec moloo --help`, and `pnpm exec moloo editor --help`. In 0.17.1,
 `editor` supports `create`, `dev`, `build`, `test`, `publish`, `promote`, and
 `status`; the root CLI also supports `upgrade [--major]` for project dependencies
 and `update` for the global CLI. These commands can change installed versions;
@@ -125,9 +125,9 @@ Editor assets have `id`, `path`, and optional `storageMode`, `contentType`, and
 `{ match?, pathPrefix? }`, and `host.openAsset` takes `{ id }`.
 Use `matchesFile` from `@moloodev/platform` for local file matching.
 
-An exported hook is not necessarily implemented by `PortEditorView`: in 0.16.0,
-`useList`, `useKinds`, `useComposition`, `usePublication`, `useAssetClient`, and
-`useEditorDocProjection` throw in iframe views. Check `src/view/port-binding.ts`
+In 0.17.1, `useList`, `useKinds`, `useComposition`, `usePublication`,
+`useAssetClient`, and `useEditorDocProjection` are not exported by
+`@moloodev/editor-sdk/view`. Check `src/view/port-binding.ts`
 in the installed SDK before choosing a binding; use session documents and typed
 protocol calls for this template.
 
@@ -172,7 +172,7 @@ Authoring instructions belong in `.agents/skills/`. Use root
 `skills/<id>/SKILL.md` as the convention for bot-facing documentation about this
 editor's documents. Never point the manifest at `.agents/skills/`.
 
-The 0.16.0 SDK types the optional top-level `skills` field. Its
+The 0.17.1 SDK types the optional top-level `skills` field. Its
 `src/commands/manifest/editor-document.ts` exports `editorPackagePathSchema` and
 `parseEditorSkillsPath`, used by `validateEditorManifest` and the static reader
 in `testing/read-editor-manifest.ts`. Their actual path rules are:
@@ -189,7 +189,7 @@ This manifest validation checks the path string, not the filesystem. It does not
 check skill IDs, frontmatter, file extensions, directory depth, symlinks, or file
 contents. Do not describe such constraints as SDK manifest validation rules.
 
-The 0.16.0 CLI reads and validates the declared skills folder during publication
+The 0.17.1 CLI reads and validates the declared skills folder during publication
 through `src/editor-skills.ts`. `src/publish.ts` uploads the skill files and
 submits their paths and hashes with the editor. Check the installed CLI's
 file validation rules before adding bot-facing skills.
