@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { createDoc, createUndo, rootMap, writeJson } from "@moloodev/editor-sdk/crdt";
-import startDocument from "../../assets/untitled.example.json";
+import startDocument from "../../assets/untitled.json";
 import { readMessage, writeMessage } from "./document";
 
 test("edits the start document in place, preserves other fields, and supports undo", () => {
@@ -12,7 +12,7 @@ test("edits the start document in place, preserves other fields, and supports un
     writeMessage(doc, "Hello!");
     assert.equal(readMessage(doc), "Hello!");
     assert.equal(rootMap(doc).get("extra"), "preserved");
-    assert.equal(rootMap(doc).get("$schema"), "https://example.com/schemas/example/v1.json");
+    assert.equal(rootMap(doc).get("$schema"), "https://example.moloo.sh/schemas/example/v1.json");
     undo.undo();
     assert.equal(readMessage(doc), "");
     rootMap(doc).set("message", 42);
@@ -20,5 +20,20 @@ test("edits the start document in place, preserves other fields, and supports un
     assert.throws(() => writeMessage(doc, "overwrite"), /message string/);
   } finally {
     doc.destroy();
+  }
+});
+
+test("preserves the root schema through editing and a JSON save round trip", () => {
+  const doc = createDoc();
+  const reopened = createDoc();
+  try {
+    writeJson(doc, startDocument);
+    writeMessage(doc, "Saved message");
+    writeJson(reopened, JSON.parse(JSON.stringify(rootMap(doc).toJSON())));
+    assert.equal(readMessage(reopened), "Saved message");
+    assert.equal(rootMap(reopened).get("$schema"), "https://example.moloo.sh/schemas/example/v1.json");
+  } finally {
+    doc.destroy();
+    reopened.destroy();
   }
 });

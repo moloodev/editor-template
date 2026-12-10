@@ -76,15 +76,18 @@ values, spreads, helper calls, extra declarations, or other imports.
 Keep `id` in `<publisher>.<name>` form, and keep `path`, `fileTypes`,
 `assets.start`, and the format reader consistent. See the README for
 scaffold replacements and the placeholder schema URI that must be customized.
-File rules describe extensions, MIME types, schema URI, storage mode, label,
-`tabler:<name>` icon, and color. Declare a package-relative folder with
+JSON file rules use `schema`, MIME types, `storageMode: "json"`, label,
+`tabler:<name>` icon, and color. Omit `extensions` from schema matchers. Use
+`extensions` only for schema-less formats such as `.md` or `.csv`, with a non-JSON
+`storageMode`. Schema URIs must live under `https://{publisher}.moloo.sh/`.
+Declare a package-relative folder with
 `assets.dir: "./assets"`. Optional `assets.start` entries describe `path` relative
 to that folder, `label`, `description`, optional `icon`, and optional `blank: true`
 for at most one empty start document. The file name determines the created name;
-file classification and a compound extension or JSON `$schema` determine its
-storage mode, content type, and schema. Keep start files readable by the format
-and matched by `fileTypes`. This scaffold provides
-[assets/untitled.example.json](../../../assets/untitled.example.json).
+JSON assets are identified only by the root `$schema` and use plain `.json`
+filenames. The schema matcher declares their storage mode and content type.
+Keep start files readable by the format and matched by `fileTypes`. This scaffold provides
+[assets/untitled.json](../../../assets/untitled.json).
 
 Put command, menu, keybinding, and configuration declarations under
 `contributes`. Declare `capabilities: ["import", "download"]` only for the I/O

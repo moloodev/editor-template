@@ -27,13 +27,16 @@ Your workspace must manage the publisher handle. Publishing may require platform
 To use an already empty directory, run `moloo editor create acme.notes --here` there.
 
 The create command rewrites the placeholder package name, editor id, route,
-file extension, title, and schema path. Replace the illustrative `example.com` schema URI
-with one you own in `src/manifest.ts` and the start file before publishing;
-customize the manifest, format, and editing panel.
+title, and schema URI. The template uses
+`https://example.moloo.sh/schemas/example/v1.json`. Set the schema URI under your
+publisher namespace `https://{publisher}.moloo.sh/` in `src/manifest.ts` and the
+start file before publishing. Customize the manifest, format, and editing panel.
 Do not publish the unchanged placeholder editor.
 
 `src/manifest.ts` declares `assets.dir: "./assets"` and one `assets.start` entry
-for `assets/untitled.example.json`. Each start entry has a relative `path`, `label`,
+for `assets/untitled.json`. Each start entry has a relative `path`, `label`,
 `description`, optional `icon`, and optional `blank: true` for at most one empty
-document. The host copies the start file to create a document; its `$schema`
-preserves the custom schema for `.example.json` files.
+document. The host copies the start file to create a document. JSON assets are
+identified only by their root `$schema` and use plain `.json` filenames. Omit
+`extensions` from schema matchers. Use `extensions` only for schema-less formats
+such as `.md` or `.csv`, with a non-JSON `storageMode`.
