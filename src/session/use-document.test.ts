@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createDoc, rootMap, writeJson } from "@moloodev/editor-sdk/crdt";
 import { EditorViewProvider, type EditorViewBinding } from "@moloodev/editor-sdk/view";
-import startDocument from "../../assets/untitled.example.json";
+import startDocument from "../../assets/untitled.json";
 import { readMessage } from "../format/document";
 import { useDocument } from "./use-document";
 
@@ -26,10 +26,10 @@ test("opens JSON start documents by shape and rejects invalid content", () => {
     const session: ReturnType<EditorViewBinding["useOpenSession"]> = {
       asset: {
         id: "template",
-        path: "untitled.example.json",
+        path: "untitled.json",
         storageMode: "json",
         contentType: "application/json",
-        schema: "https://example.com/schemas/example/v1.json",
+        schema: "https://example.moloo.sh/schemas/example/v1.json",
       },
       doc,
       mode: "edit",
