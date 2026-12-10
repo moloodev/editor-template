@@ -4,6 +4,9 @@ import { createDoc, createUndo, rootMap, writeJson } from "@moloodev/editor-sdk/
 import startDocument from "../../assets/untitled.json";
 import { readMessage, writeMessage } from "./document";
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
 test("edits the start document in place, preserves other fields, and supports undo", () => {
   const doc = createDoc();
   try {
@@ -29,7 +32,9 @@ test("preserves the root schema through editing and a JSON save round trip", () 
   try {
     writeJson(doc, startDocument);
     writeMessage(doc, "Saved message");
-    writeJson(reopened, JSON.parse(JSON.stringify(rootMap(doc).toJSON())));
+    const saved: unknown = JSON.parse(JSON.stringify(rootMap(doc).toJSON()));
+    assert.ok(isRecord(saved));
+    writeJson(reopened, saved);
     assert.equal(readMessage(reopened), "Saved message");
     assert.equal(rootMap(reopened).get("$schema"), "https://example.moloo.sh/schemas/example/v1.json");
   } finally {
